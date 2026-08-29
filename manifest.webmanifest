@@ -1,7 +1,6 @@
 {
-  "name": "동전 던지기 확률 실험",
+  "name": "직접 동전 던지기 확률 실험",
   "short_name": "동전확률",
-  "description": "동전을 반복해서 던지며 앞면과 뒷면의 상대도수가 0.5에 가까워지는지 관찰하는 수학 확률 실험 앱",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

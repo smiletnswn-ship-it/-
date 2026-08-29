@@ -4,16 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>직접 동전 던지기 확률 실험</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="동전확률">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 body{margin:0;font-family:Arial,'Noto Sans KR',sans-serif;background:#f7f8fb;color:#1f2937}
 .wrap{max-width:1080px;margin:auto;padding:24px}.grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:18px}
 .card{background:#fff;border:1px solid #dfe3ea;border-radius:18px;padding:18px}
 h1{margin:0 0 8px}.sub,.small{color:#6b7280}.sub{margin-bottom:20px}.small{font-size:14px}
-.coin-stage{height:245px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.coin{width:112px;height:112px;border-radius:50%;border:7px solid #777;font-size:24px;font-weight:800;cursor:pointer;
-background:linear-gradient(145deg,#ddd,#999);box-shadow:inset 0 0 0 5px #ccc,0 5px 12px #0002;transform-style:preserve-3d}
+.coin-stage{height:270px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;touch-action:pan-y}
+.coin{width:112px;height:112px;border-radius:50%;border:7px solid #777;font-size:24px;font-weight:800;cursor:grab;
+background:linear-gradient(145deg,#ddd,#999);box-shadow:inset 0 0 0 5px #ccc,0 5px 12px #0002;transform-style:preserve-3d;
+touch-action:none;position:relative;will-change:transform}
+.coin:active{cursor:grabbing}
 .coin.tossing{animation:toss .9s cubic-bezier(.25,.8,.3,1)}
-@keyframes toss{0%{transform:translateY(0) rotateY(0) rotateX(0)}45%{transform:translateY(-125px) rotateY(900deg) rotateX(360deg) scale(.86)}100%{transform:translateY(0) rotateY(1800deg) rotateX(720deg)}}
+@keyframes toss{0%{transform:translateY(0) rotateY(0) rotateX(0)}45%{transform:translateY(-145px) rotateY(900deg) rotateX(360deg) scale(.86)}100%{transform:translateY(0) rotateY(1800deg) rotateX(720deg)}}
 .result{text-align:center;font-weight:700;min-height:24px;margin:8px 0 14px}
 .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 button{min-height:44px;border:1px solid #dfe3ea;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;padding:8px 10px}
@@ -29,12 +37,12 @@ table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:12px;b
 <body>
 <div class="wrap">
 <h1>직접 동전 던지기 확률 실험</h1>
-<div class="sub">동전을 직접 눌러 던지면서 앞면과 뒷면의 상대도수가 수학적 확률 0.5에 가까워지는지 관찰해 보세요.</div>
+<div class="sub">동전을 직접 위로 끌어 올려 놓아 보면서 앞면과 뒷면의 상대도수가 수학적 확률 0.5에 가까워지는지 관찰해 보세요.</div>
 
 <div class="grid">
 <section class="card">
 <div><b>동전을 직접 던져 보세요</b></div>
-<div class="small">동전을 클릭하거나 ‘동전 던지기’ 버튼을 누르면 1회 시행됩니다.</div>
+<div class="small">동전을 손가락이나 마우스로 위로 끌어 올렸다 놓아 보세요. 클릭하거나 ‘동전 던지기’ 버튼을 눌러도 됩니다.</div>
 <div class="coin-stage"><button id="coin" class="coin">동전</button></div>
 <div id="last" class="result">동전을 던져 보세요.</div>
 <div class="buttons">
@@ -86,6 +94,7 @@ table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:12px;b
 let f=0,b=0,busy=false,timer=null;
 const $=id=>document.getElementById(id);
 const pick=()=>Math.random()<.5?'앞면':'뒷면';
+
 function draw(){
  const t=f+b,fp=t?f/t:0,bp=t?b/t:0,base=250,scale=225,fh=fp*scale,bh=bp*scale;
  $('fc').textContent=f;$('bc').textContent=b;$('tc').textContent=t;$('totalTop').textContent=t;
@@ -96,18 +105,71 @@ function draw(){
  $('fv').textContent=fp.toFixed(3);$('bv').textContent=bp.toFixed(3);
  $('msg').textContent=t<20?'시행 횟수가 아직 적습니다. 상대도수가 크게 변하는 모습을 관찰해 보세요.':'현재 앞면의 상대도수는 '+fp.toFixed(3)+'입니다. 시행 횟수를 더 늘렸을 때 수학적 확률 0.5와 얼마나 가까워지는지 확인해 보세요.';
 }
+
 function toss(){
  if(busy)return; busy=true; const c=$('coin'),r=pick();
  c.classList.remove('tossing'); void c.offsetWidth; c.classList.add('tossing'); $('last').textContent='동전이 날아가는 중...';
  setTimeout(()=>{c.classList.remove('tossing');c.textContent=r;$('last').textContent='이번 결과: '+r;r==='앞면'?f++:b++;draw();busy=false},850);
 }
-function batch(n){if(busy)return;let r='';for(let i=0;i<n;i++){r=pick();r==='앞면'?f++:b++;}$('coin').textContent=r;$('last').textContent=n+'번을 한꺼번에 던졌습니다.';draw()}
+
+function batch(n){
+ if(busy)return;let r='';
+ for(let i=0;i<n;i++){r=pick();r==='앞면'?f++:b++;}
+ $('coin').textContent=r;$('last').textContent=n+'번을 한꺼번에 던졌습니다.';draw();
+}
+
 function stop(){if(timer)clearInterval(timer);timer=null;$('auto').textContent='자동 던지기'}
-$('coin').onclick=toss;$('one').onclick=toss;$('ten').onclick=()=>batch(10);$('hundred').onclick=()=>batch(100);
+
+const coin=$('coin');
+let dragging=false,startY=0,currentY=0,lastMoveY=0,lastMoveTime=0,velocity=0,ignoreClick=false;
+
+coin.addEventListener('pointerdown',e=>{
+ if(busy)return;
+ dragging=true; startY=e.clientY; currentY=0; lastMoveY=e.clientY; lastMoveTime=performance.now(); velocity=0;
+ coin.setPointerCapture(e.pointerId);
+ coin.style.transition='none';
+});
+
+coin.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ const now=performance.now(),dy=e.clientY-startY;
+ currentY=Math.min(15,Math.max(-150,dy));
+ const dt=Math.max(1,now-lastMoveTime);
+ velocity=(e.clientY-lastMoveY)/dt;
+ lastMoveY=e.clientY; lastMoveTime=now;
+ coin.style.transform='translateY('+currentY+'px) rotateY('+(-currentY*5)+'deg)';
+});
+
+function finishGesture(e){
+ if(!dragging)return;
+ dragging=false;
+ try{coin.releasePointerCapture(e.pointerId)}catch(_){}
+ const upwardDistance=-currentY,upwardSpeed=-velocity;
+ coin.style.transition='transform .18s ease-out';
+ coin.style.transform='translateY(0) rotateY(0deg)';
+ setTimeout(()=>{coin.style.transition='';coin.style.transform=''},190);
+ if(upwardDistance>45 || upwardSpeed>0.45){
+   ignoreClick=true;
+   setTimeout(()=>ignoreClick=false,350);
+   toss();
+ }
+}
+
+coin.addEventListener('pointerup',finishGesture);
+coin.addEventListener('pointercancel',finishGesture);
+coin.addEventListener('click',()=>{if(!ignoreClick&&!dragging)toss()});
+
+$('one').onclick=toss;
+$('ten').onclick=()=>batch(10);
+$('hundred').onclick=()=>batch(100);
 $('auto').onclick=()=>{if(timer){stop();return}$('auto').textContent='자동 정지';timer=setInterval(()=>{if(!busy)toss()},1100)};
-$('reset').onclick=()=>{stop();f=0;b=0;busy=false;$('coin').textContent='동전';$('last').textContent='동전을 던져 보세요.';draw()};
+$('reset').onclick=()=>{stop();f=0;b=0;busy=false;coin.textContent='동전';coin.style.transform='';$('last').textContent='동전을 던져 보세요.';draw()};
 $('compare').onchange=()=>{const s=$('compare').checked;$('half').style.display=s?'':'none';$('halfText').style.display=s?'':'none'};
 draw();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js"));
+}
 </script>
 </body>
 </html>
