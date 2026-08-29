@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>동전 던지기 확률 실험</title>
+  <style>
+    :root{
+      --bg:#f7f8fb; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+      --border:#dfe3ea; --accent:#2563eb; --front:#4f46e5; --back:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,"Noto Sans KR",sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    h1{margin:0 0 8px;font-size:28px}
+    .sub{color:var(--muted);margin-bottom:20px}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px}
+    .title{font-weight:700;margin-bottom:6px}
+    .small{font-size:14px;color:var(--muted)}
+    .total{display:inline-block;background:#f2f4f7;border-radius:10px;padding:8px 12px;font-size:14px}
+    .chart-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+    svg{width:100%;height:auto;display:block}
+    .coin-area{display:flex;justify-content:center;padding:12px 0}
+    .coin{
+      width:130px;height:130px;border-radius:50%;border:6px solid #d1d5db;
+      display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800;
+      background:#f3f4f6;transition:transform .25s;
+      box-shadow:inset 0 0 0 8px rgba(255,255,255,.6);
+    }
+    .result{text-align:center;color:var(--muted);min-height:24px;margin-bottom:12px}
+    .buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    button{
+      min-height:44px;border:1px solid var(--border);border-radius:10px;background:white;
+      font-size:15px;font-weight:700;cursor:pointer;padding:8px 10px
+    }
+    button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+    button:hover{filter:brightness(.98)}
+    .speed{display:flex;align-items:center;gap:12px;margin-top:14px}
+    .speed input{width:100%}
+    table{width:100%;border-collapse:collapse;text-align:center}
+    th,td{padding:12px;border-top:1px solid var(--border)}
+    thead th{border-top:0;background:#f8fafc}
+    .bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+    .note{background:#f3f4f6;border:1px solid var(--border);border-radius:14px;padding:16px}
+    @media(max-width:760px){
+      .grid,.bottom{grid-template-columns:1fr}
+      .buttons{grid-template-columns:repeat(2,1fr)}
+      .wrap{padding:14px}
+    }
+  </style>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="동전확률">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+</head>
+<body>
+<div class="wrap">
+  <h1>동전 던지기 확률 실험</h1>
+  <div class="sub">시행 횟수가 많아질수록 앞면과 뒷면의 상대도수가 0.5에 가까워지는지 관찰해 보세요.</div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="chart-head">
+        <div>
+          <div class="title">앞면·뒷면 상대도수</div>
+          <div class="small">점선은 이론적 확률 0.5를 나타냅니다.</div>
+        </div>
+        <div class="total">총 시행 <strong id="totalTop">0</strong>회</div>
+      </div>
+
+      <svg viewBox="0 0 560 370" aria-label="앞면과 뒷면 상대도수 막대그래프">
+        <line x1="68" y1="28" x2="68" y2="310" stroke="#374151" stroke-width="1.4"/>
+        <line x1="68" y1="310" x2="530" y2="310" stroke="#374151" stroke-width="1.4"/>
+
+        <g stroke="#e5e7eb" stroke-width="1">
+          <line x1="68" y1="254" x2="530" y2="254"/>
+          <line x1="68" y1="198" x2="530" y2="198"/>
+          <line x1="68" y1="141" x2="530" y2="141"/>
+          <line x1="68" y1="85" x2="530" y2="85"/>
+          <line x1="68" y1="28" x2="530" y2="28"/>
+        </g>
+
+        <g fill="#6b7280" font-size="13">
+          <text x="42" y="315">0</text>
+          <text x="30" y="259">0.2</text>
+          <text x="30" y="203">0.4</text>
+          <text x="30" y="146">0.6</text>
+          <text x="30" y="90">0.8</text>
+          <text x="42" y="33">1</text>
+        </g>
+
+        <line x1="68" y1="169" x2="530" y2="169" stroke="#6b7280" stroke-width="2" stroke-dasharray="8 7"/>
+        <text x="385" y="160" fill="#6b7280" font-size="12">이론적 확률 0.5</text>
+
+        <rect id="frontBar" x="132" y="310" width="125" height="0" rx="8" fill="#4f46e5"/>
+        <rect id="backBar" x="340" y="310" width="125" height="0" rx="8" fill="#f59e0b"/>
+
+        <text id="frontBarValue" x="194" y="300" text-anchor="middle" fill="#111827" font-size="16" font-weight="700">0.000</text>
+        <text id="backBarValue" x="402" y="300" text-anchor="middle" fill="#111827" font-size="16" font-weight="700">0.000</text>
+        <text x="194" y="340" text-anchor="middle" fill="#111827" font-size="17">앞면</text>
+        <text x="402" y="340" text-anchor="middle" fill="#111827" font-size="17">뒷면</text>
+      </svg>
+    </section>
+
+    <section>
+      <div class="card">
+        <div class="title">동전 던지기</div>
+        <div class="small">한 번씩 또는 여러 번 한꺼번에 실행할 수 있습니다.</div>
+
+        <div class="coin-area"><div id="coinFace" class="coin">동전</div></div>
+        <div id="resultText" class="result">아직 동전을 던지지 않았습니다.</div>
+
+        <div class="buttons">
+          <button class="primary" id="btn1">1회</button>
+          <button id="btn10">10회</button>
+          <button id="btn50">50회</button>
+          <button id="btn100">100회</button>
+          <button id="btn1000">1000회</button>
+          <button id="autoBtn">자동 시작</button>
+        </div>
+
+        <div class="speed">
+          <label for="speed">자동 속도</label>
+          <input id="speed" type="range" min="80" max="800" value="250" step="20">
+        </div>
+
+        <button id="resetBtn" style="width:100%;margin-top:12px">초기화</button>
+      </div>
+
+      <div class="card" style="margin-top:18px;padding:0;overflow:hidden">
+        <table>
+          <thead>
+            <tr><th>구분</th><th>도수</th><th>상대도수</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>앞면</td><td id="frontCount">0</td><td id="frontFreq">0.000</td></tr>
+            <tr><td>뒷면</td><td id="backCount">0</td><td id="backFreq">0.000</td></tr>
+            <tr><td><strong>합계</strong></td><td id="totalCount">0</td><td id="totalFreq">0.000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <div class="note">
+      <strong>탐구 질문</strong>
+      <div style="margin-top:6px">동전을 10회, 100회, 1000회 던질 때 앞면의 상대도수는 어떻게 변하나요?</div>
+    </div>
+    <div id="observation" class="note">실험을 시작하면 현재 결과에 대한 관찰 문장이 나타납니다.</div>
+  </div>
+</div>
+
+<script>
+  let front = 0, back = 0, timer = null, flipState = false;
+  const $ = id => document.getElementById(id);
+
+  function toss(times){
+    const n = Math.max(1, Math.min(10000, Number(times) || 1));
+    let last = '';
+    for(let i=0;i<n;i++){
+      if(Math.random() < 0.5){ front++; last='앞면'; }
+      else { back++; last='뒷면'; }
+    }
+    flipState = !flipState;
+    $('coinFace').style.transform = flipState ? 'rotateY(180deg) scale(1.05)' : 'rotateY(0deg) scale(1.05)';
+    setTimeout(()=>{$('coinFace').style.transform = flipState ? 'rotateY(180deg)' : 'rotateY(0deg)'},160);
+    $('coinFace').textContent = last;
+    $('resultText').textContent = n === 1 ? '이번 결과: ' + last : n + '회의 시행을 한꺼번에 실행했습니다.';
+    render();
+  }
+
+  function render(){
+    const total = front + back;
+    const f = total ? front/total : 0;
+    const b = total ? back/total : 0;
+
+    $('frontCount').textContent = front;
+    $('backCount').textContent = back;
+    $('totalCount').textContent = total;
+    $('totalTop').textContent = total;
+    $('frontFreq').textContent = f.toFixed(3);
+    $('backFreq').textContent = b.toFixed(3);
+    $('totalFreq').textContent = total ? '1.000' : '0.000';
+
+    const base = 310, scale = 282;
+    const fh = f * scale, bh = b * scale;
+
+    $('frontBar').setAttribute('y', base-fh);
+    $('frontBar').setAttribute('height', fh);
+    $('backBar').setAttribute('y', base-bh);
+    $('backBar').setAttribute('height', bh);
+
+    $('frontBarValue').setAttribute('y', Math.max(42, base-fh-9));
+    $('backBarValue').setAttribute('y', Math.max(42, base-bh-9));
+    $('frontBarValue').textContent = f.toFixed(3);
+    $('backBarValue').textContent = b.toFixed(3);
+
+    if(total===0){
+      $('observation').textContent='실험을 시작하면 현재 결과에 대한 관찰 문장이 나타납니다.';
+    }else if(total<20){
+      $('observation').textContent='시행 횟수가 아직 적기 때문에 앞면과 뒷면의 상대도수 차이가 크게 나타날 수 있습니다.';
+    }else if(Math.abs(f-0.5)<0.02){
+      $('observation').textContent='앞면의 상대도수가 0.5에 매우 가까워졌습니다. 시행 횟수를 더 늘려도 비슷한 경향이 나타나는지 확인해 보세요.';
+    }else if(Math.abs(f-0.5)<0.05){
+      $('observation').textContent='앞면의 상대도수가 0.5에 상당히 가까워졌습니다. 시행 횟수가 많아질수록 값이 안정되는 모습에 주목해 보세요.';
+    }else{
+      $('observation').textContent='현재 앞면의 상대도수는 ' + f.toFixed(3) + '입니다. 100회 또는 1000회까지 시행 횟수를 늘려 비교해 보세요.';
+    }
+  }
+
+  function stopAuto(){
+    if(timer) clearInterval(timer);
+    timer=null;
+    $('autoBtn').textContent='자동 시작';
+  }
+
+  function startAuto(){
+    stopAuto();
+    const delay = Math.max(80, Math.min(800, Number($('speed').value)||250));
+    $('autoBtn').textContent='자동 정지';
+    timer=setInterval(()=>toss(1),delay);
+  }
+
+  $('btn1').addEventListener('click',()=>toss(1));
+  $('btn10').addEventListener('click',()=>toss(10));
+  $('btn50').addEventListener('click',()=>toss(50));
+  $('btn100').addEventListener('click',()=>toss(100));
+  $('btn1000').addEventListener('click',()=>toss(1000));
+  $('autoBtn').addEventListener('click',()=>timer ? stopAuto() : startAuto());
+  $('speed').addEventListener('input',()=>{ if(timer) startAuto(); });
+  $('resetBtn').addEventListener('click',()=>{
+    stopAuto(); front=0; back=0;
+    $('coinFace').textContent='동전';
+    $('coinFace').style.transform='rotateY(0deg)';
+    $('resultText').textContent='아직 동전을 던지지 않았습니다.';
+    render();
+  });
+
+  render();
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./service-worker.js");
+    });
+  }
+</script>
+
+</body>
+</html>
